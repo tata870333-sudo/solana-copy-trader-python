@@ -38,7 +38,27 @@ def rpc(method, params):
         data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode(),
         headers={"Content-Type": "application/json"},
     )
-    return json.loads(urllib.request.urlopen(req, timeout=10).read()).get("result")
+    res = json.loads(urllib.request.urlopen(req, timeout=10).read())
+    if "error" in res and method == "sendTransaction":
+        raise RuntimeError(res["error"].get("message", res["error"]))
+    return res.get("result")
+
+
+DRY_RUN = os.getenv("DRY_RUN", "0") == "1"   # 1 = paper mode: get quotes, send nothing
+
+def wait_confirm(sig):
+    """Poll until the transaction lands. True = confirmed, False = failed / timed out."""
+    for _ in range(40):
+        time.sleep(1.5)
+        st = rpc("getSignatureStatuses", [[sig]])["value"][0]
+        if st and st.get("err"):
+            print(f"[{time.strftime('%X')}] FAILED on-chain: {st['err']}  https://solscan.io/tx/{sig}")
+            return False
+        if st and st.get("confirmationStatus") in ("confirmed", "finalized"):
+            print(f"[{time.strftime('%X')}] Confirmed: https://solscan.io/tx/{sig}")
+            return True
+    print(f"[{time.strftime('%X')}] Not confirmed after 60s: https://solscan.io/tx/{sig}")
+    return False
 
 def jup_swap(sk, wallet, in_mint, out_mint, amount):
     fee_acct = FEE_ACCOUNTS.get(in_mint) or FEE_ACCOUNTS.get(out_mint)
@@ -52,6 +72,8 @@ def jup_swap(sk, wallet, in_mint, out_mint, amount):
     if JUP_KEY:
         headers["x-api-key"] = JUP_KEY
     quote = json.loads(urllib.request.urlopen(urllib.request.Request(q_url, headers=headers), timeout=10).read())
+    if DRY_RUN:
+        return f"PAPER: would swap {amount} -> {quote['outAmount']} (nothing sent)"
 
     body = {"quoteResponse": quote, "userPublicKey": wallet, "wrapAndUnwrapSol": True, "dynamicComputeUnitLimit": True}
     if fee_acct:
@@ -67,7 +89,8 @@ def jup_swap(sk, wallet, in_mint, out_mint, amount):
     tx = bytearray(base64.b64decode(swap_res["swapTransaction"]))
     msg_offset = 1 + (64 * tx[0])
     tx[1:65] = sk.sign(bytes(tx[msg_offset:]))[:64]
-    return rpc("sendTransaction", [base64.b64encode(bytes(tx)).decode(), {"encoding": "base64"}])
+    sig = rpc("sendTransaction", [base64.b64encode(bytes(tx)).decode(), {"encoding": "base64", "maxRetries": 3}])
+    return "confirmed" if wait_confirm(sig) else "FAILED (see link above)"
 
 def get_token_bal(wallet, mint):
     res = rpc("getTokenAccountsByOwner", [wallet, {"mint": mint}, {"encoding": "jsonParsed"}]) or {}
@@ -98,7 +121,7 @@ if __name__ == "__main__":
     raw = b58decode(PRIV_KEY.strip())
     sk = SigningKey(raw[:32])
     wallet = b58encode(raw[32:] or sk.get_verifying_key().to_bytes())
-    print(f"Copy-trading {TARGET_WALLET} from {wallet} (poll {POLL_SEC}s)...")
+    print(f"Copy-trading {TARGET_WALLET} from {wallet} ({'PAPER - nothing is sent' if DRY_RUN else 'LIVE'}, poll {POLL_SEC}s)...")
     sigs = rpc("getSignaturesForAddress", [TARGET_WALLET, {"limit": 5}]) or []
     seen = {s["signature"] for s in sigs}
     while True:
