@@ -2,6 +2,7 @@
 
 **Automatically copy any Solana wallet's trades.** When the target wallet buys a token, you buy. When it sells, you sell. One Python file, routed through [Jupiter](https://jup.ag) for best prices, runs on your phone with Termux or on a VPS.
 
+- ✅ Waits for on-chain confirmation and prints a Solscan link for every swap
 - ✅ Pure Python: **no Rust, no solders, no compiling**
 - ✅ Copies buys **and** sells of any SPL token
 - ✅ Fixed buy size per copied trade, so you control the risk
@@ -28,12 +29,15 @@ export BUY_LAMPORTS="10000000"   # 0.01 SOL per copied buy
 python3 copy_trader.py
 ```
 
+**Try it risk-free first:** add `export DRY_RUN=1` to run in paper mode. The bot fetches real live prices and shows what it *would* do, but never sends a transaction. Remove it (or set `DRY_RUN=0`) to trade for real.
+
 | Setting | Default | Meaning |
 |---|---|---|
 | `TARGET_WALLET` | (required) | The wallet whose trades you copy |
 | `BUY_LAMPORTS` | `10000000` | SOL spent per copied buy (0.01 SOL) |
 | `SLIPPAGE_BPS` | `150` | Max slippage (150 = 1.5%) |
 | `POLL_SEC` | `5` | How often to check the target wallet |
+| `DRY_RUN` | `0` | `1` = paper mode: real prices, no transactions sent |
 | `SOL_RPC_URL` | public mainnet | Strongly recommended: a free Helius/QuickNode URL (public RPC rate-limits fast polling) |
 
 **Tip:** copying works best on wallets with a long, consistent record. Check them on Solscan first. Being seconds behind the target means you buy slightly higher and sell slightly lower than they do.
