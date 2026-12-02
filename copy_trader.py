@@ -74,7 +74,7 @@ def get_token_bal(wallet, mint):
     return sum(int(i["account"]["data"]["parsed"]["info"]["tokenAmount"]["amount"]) for i in res.get("value", []))
 
 def inspect_and_copy(sk, wallet, sig):
-    tx = rpc("getTransaction", [sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 0}])
+    tx = rpc("getTransaction", [sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}])
     if not tx or tx.get("meta", {}).get("err"):
         return
     pre = {b["mint"]: int(b["uiTokenAmount"]["amount"]) for b in tx["meta"].get("preTokenBalances", []) if b.get("owner") == TARGET_WALLET}
