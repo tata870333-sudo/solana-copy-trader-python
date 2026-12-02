@@ -60,7 +60,7 @@ Keep it running after you close Termux: `pkg install tmux`, run `tmux`, start th
 
 ## 💸 Fee transparency
 
-Swaps routed through this bot include a **0.20% (20 bps) platform fee** on pairs involving SOL or USDC, collected on-chain by Jupiter. It supports continued development. You can see it in the code (`FEE_BPS`) and in every quote. Nothing else is charged.
+Swaps routed through this bot include a **0.50% (50 bps) platform fee** on pairs involving SOL or USDC, collected on-chain by Jupiter. It supports continued development. You can see it in the code (`FEE_BPS`) and in every quote. Nothing else is charged.
 
 ## 🔗 More free Solana bots (same setup, all Termux-ready)
 
