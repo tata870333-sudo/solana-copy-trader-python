@@ -71,6 +71,7 @@ Swaps routed through this bot include a **0.50% (50 bps) platform fee** on pairs
 | [solana-dip-sniper-python](https://github.com/tata870333-sudo/solana-dip-sniper-python) | Buy dips, auto take-profit |
 | [solana-trailing-stop-python](https://github.com/tata870333-sudo/solana-trailing-stop-python) | Trailing stop-loss: lock in gains automatically |
 | [solana-whale-watch-python](https://github.com/tata870333-sudo/solana-whale-watch-python) | Whale alerts on your phone + optional auto-buy |
+| [solana-rebalancer-python](https://github.com/tata870333-sudo/solana-rebalancer-python) | Keep your wallet at fixed % (e.g. 50% SOL / 50% USDC) |
 
 Prefer tapping to typing? Swap in your browser: **https://web-rosy-five-czezijxz7z.vercel.app**
 
