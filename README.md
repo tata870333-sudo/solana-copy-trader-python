@@ -31,7 +31,7 @@ Get a **free Jupiter API key** at https://portal.jup.ag (needed for quotes).
 
 ```bash
 read -rsp "Private key (hidden): " SOL_PRIVATE_KEY && export SOL_PRIVATE_KEY   # never type the key into a command
-export JUP_API_KEY="your_jupiter_key"
+read -rsp "Jupiter API key (hidden): " JUP_API_KEY && export JUP_API_KEY
 export TARGET_WALLET="wallet_address_to_copy"
 export BUY_LAMPORTS="10000000"   # 0.01 SOL per copied buy
 python3 copy_trader.py
